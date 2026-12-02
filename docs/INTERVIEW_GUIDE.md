@@ -603,6 +603,9 @@ npx ts-node scripts/showData.ts       (counts per collection + what the demo use
 npx ts-node scripts/cleanupDemo.ts    (removes everything the test created; run it before re-running the test)
 ```
 
+### 11.1b Postman collection (`docs/postman`)
+Import `iMenu4u.postman_collection.json` and `iMenu4u.local.postman_environment.json` into Postman (the environment sets `baseUrl` to `http://localhost:5001/api`). The collection has every endpoint in five folders: Auth, Public, Customer, Owner, Employee. Postman keeps the httpOnly login cookie by itself, so each folder starts with its own login request. Ids (`restaurantId`, `cuisineId`, `categoryId`, `menuItemId`, `orderId`) are filled in by small test scripts, so run a folder from top to bottom. The Owner folder uses its own test owner (`postman.owner@imenu4u.test`), so the seeded restaurants are not overwritten. Remove the test data afterwards with the cleanup script or by deleting the `postman.*` users.
+
 ### 11.2 UI test in the browser (real backend)
 Done by hand-driving the running app: customer sign-up, liking a restaurant, adding to cart, empty and filled checkout (validation, then success), the new order on `/orders/:id`, merchant login, accepting that order from `/owner/orders/:id`, creating a category and a menu item, saving cuisines, employee login, all employee pages, cuisine slug validation message then create, and saving the restaurant edit form (multipart) without losing the logo.
 

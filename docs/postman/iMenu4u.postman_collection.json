@@ -1,0 +1,2071 @@
+{
+  "info": {
+    "name": "iMenu4u API",
+    "description": "Every endpoint of the iMenu4u backend.\n\n1. Start the backend (port 5001).\n2. Import this collection and the local environment.\n3. Run a login request first: the JWT is stored in an httpOnly cookie and Postman sends it automatically.\n4. Ids (restaurantId, cuisineId, categoryId, menuItemId, orderId) are filled in by the test scripts of the list/create requests.\n\nDemo accounts (password Test@1234): employee@imenu4u.test, owner01..20@imenu4u.test, customer01..20@imenu4u.test.\n\nSafety: the 'Update restaurant' requests overwrite the restaurant in {{restaurantId}}. Use a test restaurant, not the seeded ones (re-run backend/scripts/seedData.ts if you overwrite one by mistake).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5001/api"
+    },
+    {
+      "key": "restaurantId",
+      "value": ""
+    },
+    {
+      "key": "cuisineId",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "menuItemId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "description": "Postman keeps the login cookie automatically. Logging in as another role replaces the cookie, so run the matching login before each folder.",
+      "item": [
+        {
+          "name": "Register merchant (owner)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Owner\",\n  \"email\": \"postman.owner@imenu4u.test\",\n  \"phone\": \"9000011111\",\n  \"password\": \"Test@1234\",\n  \"confirmPassword\": \"Test@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Creates an owner and sets the `token` cookie."
+          }
+        },
+        {
+          "name": "Register customer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register/customer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register",
+                "customer"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Customer\",\n  \"email\": \"postman.customer@imenu4u.test\",\n  \"phone\": \"9000022222\",\n  \"password\": \"Test@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login as employee (admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"employee@imenu4u.test\",\n  \"password\": \"Test@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login as owner",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"owner01@imenu4u.test\",\n  \"password\": \"Test@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login as customer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer01@imenu4u.test\",\n  \"password\": \"Test@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Who am I",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Public: forms, cuisines, restaurants",
+      "item": [
+        {
+          "name": "Get form definition",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/forms/restaurant_onboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "forms",
+                "restaurant_onboard"
+              ]
+            },
+            "description": "Other keys: category_upsert, menu_item_upsert, cuisine_upsert, checkout"
+          }
+        },
+        {
+          "name": "List cuisines",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cuisines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cuisines"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('success', () => pm.expect(res.success).to.eql(true));",
+                  "const v = (res.data && res.data[0] && res.data[0]._id);",
+                  "if (v) pm.collectionVariables.set('cuisineId', v);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List restaurants",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/restaurants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('success', () => pm.expect(res.success).to.eql(true));",
+                  "const v = (res.data && res.data[0] && res.data[0]._id);",
+                  "if (v) pm.collectionVariables.set('restaurantId', v);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List restaurants (filters)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/restaurants?search=&foodTypes=veg,seafood&cuisineIds={{cuisineId}}&delivery=true&pickup=&minCost=200&maxCost=900&sort=cost_asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "foodTypes",
+                  "value": "veg,seafood"
+                },
+                {
+                  "key": "cuisineIds",
+                  "value": "{{cuisineId}}"
+                },
+                {
+                  "key": "delivery",
+                  "value": "true"
+                },
+                {
+                  "key": "pickup",
+                  "value": ""
+                },
+                {
+                  "key": "minCost",
+                  "value": "200"
+                },
+                {
+                  "key": "maxCost",
+                  "value": "900"
+                },
+                {
+                  "key": "sort",
+                  "value": "cost_asc"
+                }
+              ]
+            },
+            "description": "Clear any value you do not want to filter on."
+          }
+        },
+        {
+          "name": "Get restaurant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/restaurants/{{restaurantId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants",
+                "{{restaurantId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get menu tree",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/restaurants/{{restaurantId}}/menu-tree",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants",
+                "{{restaurantId}}",
+                "menu-tree"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('success', () => pm.expect(res.success).to.eql(true));",
+                  "const v = (res.data && res.data.categories && res.data.categories[0] && res.data.categories[0].items[0] && res.data.categories[0].items[0]._id);",
+                  "if (v) pm.collectionVariables.set('menuItemId', v);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Customer (login as customer first)",
+      "item": [
+        {
+          "name": "Login as customer (customer01)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer01@imenu4u.test\",\n  \"password\": \"Test@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Sets the login cookie for the requests below."
+          }
+        },
+        {
+          "name": "Like restaurant",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/restaurants/{{restaurantId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants",
+                "{{restaurantId}}",
+                "like"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unlike restaurant",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/restaurants/{{restaurantId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants",
+                "{{restaurantId}}",
+                "like"
+              ]
+            }
+          }
+        },
+        {
+          "name": "My likes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me/likes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "likes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get cart",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add to cart",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"menuItemId\": \"{{menuItemId}}\",\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "409 if the cart holds another restaurant's items. Add \"replace\": true to start a new cart."
+          }
+        },
+        {
+          "name": "Add to cart (replace cart)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"menuItemId\": \"{{menuItemId}}\",\n  \"quantity\": 1,\n  \"replace\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set item quantity",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/items/{{menuItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "items",
+                "{{menuItemId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "0 removes the line."
+          }
+        },
+        {
+          "name": "Checkout (delivery)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "checkout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"formKey\": \"checkout\",\n  \"formVersion\": 1,\n  \"values\": {\n    \"deliveryType\": \"delivery\",\n    \"line1\": \"Flat 12, MG Road\",\n    \"city\": \"Pune\",\n    \"pincode\": \"411001\",\n    \"phone\": \"9876543210\",\n    \"notes\": \"Ring the bell\",\n    \"dummyPayAck\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('success', () => pm.expect(res.success).to.eql(true));",
+                  "const v = (res.data && res.data.orderId);",
+                  "if (v) pm.collectionVariables.set('orderId', v);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add to cart again (before the pickup order)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"menuItemId\": \"{{menuItemId}}\",\n  \"quantity\": 1,\n  \"replace\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Checkout (pickup)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "checkout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"formKey\": \"checkout\",\n  \"formVersion\": 1,\n  \"values\": {\n    \"deliveryType\": \"pickup\",\n    \"phone\": \"9876543210\",\n    \"dummyPayAck\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('success', () => pm.expect(res.success).to.eql(true));",
+                  "const v = (res.data && res.data.orderId);",
+                  "if (v) pm.collectionVariables.set('orderId', v);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get order",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel order (only while placed)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}",
+                "cancel"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Remove item",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/items/{{menuItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "items",
+                "{{menuItemId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Clear cart",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart"
+              ]
+            }
+          }
+        }
+      ],
+      "description": "Run in order. The cart is filled before each checkout, and Remove/Clear cart are at the end."
+    },
+    {
+      "name": "4. Owner (starts with a test owner: postman.owner)",
+      "item": [
+        {
+          "name": "Register test owner (409 if it already exists)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Owner\",\n  \"email\": \"postman.owner@imenu4u.test\",\n  \"phone\": \"9000011111\",\n  \"password\": \"Test@1234\",\n  \"confirmPassword\": \"Test@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Safe to run again, it just returns 409 the second time."
+          }
+        },
+        {
+          "name": "Login as test owner",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"postman.owner@imenu4u.test\",\n  \"password\": \"Test@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "This folder uses its own owner so the seeded restaurants are never overwritten. Run the folder in order: create restaurant, then update."
+          }
+        },
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/owner/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "owner",
+                "dashboard"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get my restaurant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/owner/restaurant",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "owner",
+                "restaurant"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('success', () => pm.expect(res.success).to.eql(true));",
+                  "const v = (res.data && res.data._id);",
+                  "if (v) pm.collectionVariables.set('restaurantId', v);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create my restaurant (multipart)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/owner/restaurant",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "owner",
+                "restaurant"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "formKey",
+                  "value": "restaurant_onboard",
+                  "type": "text"
+                },
+                {
+                  "key": "formVersion",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "Postman Bistro",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Created from Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "foodTypes",
+                  "value": "veg",
+                  "type": "text"
+                },
+                {
+                  "key": "foodTypes",
+                  "value": "non-veg",
+                  "type": "text"
+                },
+                {
+                  "key": "cuisineIds",
+                  "value": "{{cuisineId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "phone",
+                  "value": "9876501234",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "hello@postmanbistro.test",
+                  "type": "text"
+                },
+                {
+                  "key": "addressLine",
+                  "value": "12 Test Street",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Pune",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Maharashtra",
+                  "type": "text"
+                },
+                {
+                  "key": "pincode",
+                  "value": "411001",
+                  "type": "text"
+                },
+                {
+                  "key": "openingTime",
+                  "value": "10:00",
+                  "type": "text"
+                },
+                {
+                  "key": "closingTime",
+                  "value": "23:00",
+                  "type": "text"
+                },
+                {
+                  "key": "avgCostForTwo",
+                  "value": "600",
+                  "type": "text"
+                },
+                {
+                  "key": "deliveryAvailable",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "pickupAvailable",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "coverImage",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "gallery",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "termsAndConditions",
+                  "value": "true",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Enable and pick files for logo, coverImage, gallery (JPG/PNG/WebP, 2 MB each). Arrays repeat the key. Returns 409 if the test owner already has a restaurant."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('success', () => pm.expect(res.success).to.eql(true));",
+                  "const v = (res.data && res.data._id);",
+                  "if (v) pm.collectionVariables.set('restaurantId', v);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update my restaurant (multipart)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/owner/restaurant",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "owner",
+                "restaurant"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "formKey",
+                  "value": "restaurant_onboard",
+                  "type": "text"
+                },
+                {
+                  "key": "formVersion",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "Postman Bistro",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Created from Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "foodTypes",
+                  "value": "veg",
+                  "type": "text"
+                },
+                {
+                  "key": "foodTypes",
+                  "value": "non-veg",
+                  "type": "text"
+                },
+                {
+                  "key": "cuisineIds",
+                  "value": "{{cuisineId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "phone",
+                  "value": "9876501234",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "hello@postmanbistro.test",
+                  "type": "text"
+                },
+                {
+                  "key": "addressLine",
+                  "value": "12 Test Street",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Pune",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Maharashtra",
+                  "type": "text"
+                },
+                {
+                  "key": "pincode",
+                  "value": "411001",
+                  "type": "text"
+                },
+                {
+                  "key": "openingTime",
+                  "value": "10:00",
+                  "type": "text"
+                },
+                {
+                  "key": "closingTime",
+                  "value": "23:00",
+                  "type": "text"
+                },
+                {
+                  "key": "avgCostForTwo",
+                  "value": "600",
+                  "type": "text"
+                },
+                {
+                  "key": "deliveryAvailable",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "pickupAvailable",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "coverImage",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "gallery",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "keep_logo",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "termsAndConditions",
+                  "value": "true",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Replaces the details of the logged-in owner's restaurant with this body. Safe here because the folder logs in as postman.owner. If you log in as a seeded owner (owner01...) it overwrites that restaurant."
+          }
+        },
+        {
+          "name": "Link cuisines",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/owner/restaurant/cuisines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "owner",
+                "restaurant",
+                "cuisines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuisineIds\": [\n    \"{{cuisineId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List my categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/owner/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "owner",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create category",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/owner/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "owner",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"formKey\": \"category_upsert\",\n  \"formVersion\": 1,\n  \"values\": {\n    \"name\": \"Starters\",\n    \"description\": \"Small bites\",\n    \"sortOrder\": 1,\n    \"isActive\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('success', () => pm.expect(res.success).to.eql(true));",
+                  "const v = (res.data && res.data._id);",
+                  "if (v) pm.collectionVariables.set('categoryId', v);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update category",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"formKey\": \"category_upsert\",\n  \"formVersion\": 1,\n  \"values\": {\n    \"name\": \"Starters & Snacks\",\n    \"description\": \"Small bites\",\n    \"sortOrder\": 1,\n    \"isActive\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List my menu items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/owner/menus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "owner",
+                "menus"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create menu item (multipart)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/owner/menus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "owner",
+                "menus"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "formKey",
+                  "value": "menu_item_upsert",
+                  "type": "text"
+                },
+                {
+                  "key": "formVersion",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "Paneer Tikka",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Smoky and soft",
+                  "type": "text"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "isVeg",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "220",
+                  "type": "text"
+                },
+                {
+                  "key": "isAvailable",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('success', () => pm.expect(res.success).to.eql(true));",
+                  "const v = (res.data && res.data._id);",
+                  "if (v) pm.collectionVariables.set('menuItemId', v);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get menu item",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/menus/{{menuItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "{{menuItemId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update menu item (multipart)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/menus/{{menuItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "{{menuItemId}}"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "formKey",
+                  "value": "menu_item_upsert",
+                  "type": "text"
+                },
+                {
+                  "key": "formVersion",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "Paneer Tikka",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Smoky and soft",
+                  "type": "text"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "isVeg",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "240",
+                  "type": "text"
+                },
+                {
+                  "key": "isAvailable",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "keep_image",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Switch menu item on/off",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/menus/{{menuItemId}}/availability",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "{{menuItemId}}",
+                "availability"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isAvailable\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete menu item",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/menus/{{menuItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "{{menuItemId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete category (409 if it still has items)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List orders of my restaurant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/owner/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "owner",
+                "orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('success', () => pm.expect(res.success).to.eql(true));",
+                  "const v = (res.data && res.data[0] && res.data[0]._id);",
+                  "if (v) pm.collectionVariables.set('orderId', v);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get order (with nextStatuses)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/owner/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "owner",
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Move order to next status",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"accepted\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "placed -> accepted|cancelled, accepted -> preparing|cancelled, preparing -> ready, ready -> completed Needs an order for this restaurant: place one as a customer from the test restaurant first (set restaurantId to it), then run GET orders."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Employee / admin (login as employee first)",
+      "item": [
+        {
+          "name": "Login as employee",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"employee@imenu4u.test\",\n  \"password\": \"Test@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Sets the login cookie for the requests below."
+          }
+        },
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "dashboard"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List all restaurants (with owner)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/restaurants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "restaurants"
+              ]
+            },
+            "description": "Sets {{restaurantId}} to the restaurant named 'Postman Bistro' (created by the Owner folder). If it does not exist, set restaurantId yourself."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('success', () => pm.expect(res.success).to.eql(true));",
+                  "// Only pick a restaurant you created while testing (name contains Postman), so seeded data is never overwritten by accident.",
+                  "const mine = (res.data || []).find(r => /postman/i.test(r.name));",
+                  "if (mine) pm.collectionVariables.set('restaurantId', mine._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get restaurant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/restaurants/{{restaurantId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "restaurants",
+                "{{restaurantId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update restaurant (multipart)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/restaurants/{{restaurantId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "restaurants",
+                "{{restaurantId}}"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "formKey",
+                  "value": "restaurant_onboard",
+                  "type": "text"
+                },
+                {
+                  "key": "formVersion",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "Postman Bistro",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Created from Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "foodTypes",
+                  "value": "veg",
+                  "type": "text"
+                },
+                {
+                  "key": "foodTypes",
+                  "value": "non-veg",
+                  "type": "text"
+                },
+                {
+                  "key": "cuisineIds",
+                  "value": "{{cuisineId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "phone",
+                  "value": "9876501234",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "hello@postmanbistro.test",
+                  "type": "text"
+                },
+                {
+                  "key": "addressLine",
+                  "value": "12 Test Street",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Pune",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Maharashtra",
+                  "type": "text"
+                },
+                {
+                  "key": "pincode",
+                  "value": "411001",
+                  "type": "text"
+                },
+                {
+                  "key": "openingTime",
+                  "value": "10:00",
+                  "type": "text"
+                },
+                {
+                  "key": "closingTime",
+                  "value": "23:00",
+                  "type": "text"
+                },
+                {
+                  "key": "avgCostForTwo",
+                  "value": "600",
+                  "type": "text"
+                },
+                {
+                  "key": "deliveryAvailable",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "pickupAvailable",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "coverImage",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "gallery",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "keep_logo",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "termsAndConditions",
+                  "value": "true",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "WARNING: this REPLACES the restaurant's details with the values in this body (the form needs every required field). Point {{restaurantId}} at a restaurant you created for testing, not a seeded one."
+          }
+        },
+        {
+          "name": "Switch restaurant off",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/restaurants/{{restaurantId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "restaurants",
+                "{{restaurantId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Switch restaurant on",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/restaurants/{{restaurantId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "restaurants",
+                "{{restaurantId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "All orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('success', () => pm.expect(res.success).to.eql(true));",
+                  "const v = (res.data && res.data[0] && res.data[0]._id);",
+                  "if (v) pm.collectionVariables.set('orderId', v);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update any order status",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"accepted\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create cuisine",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cuisines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cuisines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"formKey\": \"cuisine_upsert\",\n  \"formVersion\": 1,\n  \"values\": {\n    \"name\": \"Postman Cuisine\",\n    \"slug\": \"postman-cuisine\",\n    \"description\": \"Added from Postman\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('success', () => pm.expect(res.success).to.eql(true));",
+                  "const v = (res.data && res.data._id);",
+                  "if (v) pm.collectionVariables.set('cuisineId', v);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get cuisine",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cuisines/{{cuisineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cuisines",
+                "{{cuisineId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update cuisine",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cuisines/{{cuisineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cuisines",
+                "{{cuisineId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"formKey\": \"cuisine_upsert\",\n  \"formVersion\": 1,\n  \"values\": {\n    \"name\": \"Postman Cuisine\",\n    \"slug\": \"postman-cuisine\",\n    \"description\": \"Added from Postman\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete cuisine (409 if a restaurant uses it)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cuisines/{{cuisineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cuisines",
+                "{{cuisineId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
